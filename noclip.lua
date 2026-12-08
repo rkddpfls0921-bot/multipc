@@ -9,9 +9,7 @@ if env.MC_Noclip_Cleanup then pcall(env.MC_Noclip_Cleanup) end
 
 local parent = (gethui and gethui()) or p:WaitForChild("PlayerGui")
 local conns = {}
-
-local KEY = Enum.KeyCode.N
-local NAME = "노클립"
+local HOTKEY = Enum.KeyCode.C -- 단축키 (바꾸려면 여기만 수정)
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "MultiControl_Noclip"
@@ -20,10 +18,10 @@ gui.Parent = parent
 
 local btn = Instance.new("TextButton", gui)
 btn.Size = UDim2.new(0, 140, 0, 40)
-btn.Position = UDim2.new(1, -160, 0, 270)
+btn.Position = UDim2.new(1, -160, 0, 320)
 btn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-btn.Text = NAME .. "(" .. KEY.Name .. ")"
+btn.Text = "노클립(" .. HOTKEY.Name .. ") : OFF"
 btn.Font = Enum.Font.SourceSansBold
 btn.TextSize = 13
 
@@ -61,16 +59,16 @@ end
 trackCharacter(p.Character)
 table.insert(conns, p.CharacterAdded:Connect(trackCharacter))
 
-local function toggle()
+local function toggleNoclip()
     noclipOn = not noclipOn
+    btn.Text = "노클립(" .. HOTKEY.Name .. ") : " .. (noclipOn and "ON" or "OFF")
     btn.BackgroundColor3 = noclipOn and Color3.fromRGB(30, 100, 30) or Color3.fromRGB(45, 45, 45)
     if not noclipOn then restoreCollision() end
 end
-
-table.insert(conns, btn.Activated:Connect(toggle))
+table.insert(conns, btn.Activated:Connect(toggleNoclip))
 table.insert(conns, UIS.InputBegan:Connect(function(input, gpe)
-    if gpe or UIS:GetFocusedTextBox() then return end
-    if input.KeyCode == KEY then toggle() end
+    if gpe then return end
+    if input.KeyCode == HOTKEY then toggleNoclip() end
 end))
 
 table.insert(conns, rs.Stepped:Connect(function()

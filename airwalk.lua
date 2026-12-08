@@ -9,10 +9,7 @@ if env.MC_AirWalk_Cleanup then pcall(env.MC_AirWalk_Cleanup) end
 
 local parent = (gethui and gethui()) or p:WaitForChild("PlayerGui")
 local conns = {}
-
-local KEY = Enum.KeyCode.X                -- 켜기/끄기
-local DESCEND_KEY = Enum.KeyCode.C        -- 누르고 있으면 발판이 내려감
-local NAME = "공중걷기"
+local HOTKEY = Enum.KeyCode.G -- 단축키 (바꾸려면 여기만 수정)
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "MultiControl_AirWalk"
@@ -21,16 +18,16 @@ gui.Parent = parent
 
 local btn = Instance.new("TextButton", gui)
 btn.Size = UDim2.new(0, 140, 0, 40)
-btn.Position = UDim2.new(1, -160, 0, 320)
+btn.Position = UDim2.new(1, -160, 0, 470)
 btn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-btn.Text = NAME .. "(" .. KEY.Name .. ")"
+btn.Text = "공중걷기(" .. HOTKEY.Name .. ") : OFF"
 btn.Font = Enum.Font.SourceSansBold
 btn.TextSize = 13
 
 local CLIMB_MARGIN = 2.5     -- 점프로 이만큼 넘게 올라가면 발판이 따라 올라감
-local DESCEND_SPEED = 5      -- 하강 속도 (낮을수록 느림)
-local DESCEND_LOOK = -0.9    -- 이 값보다 더 아래를 보면 하강 (-1 = 바로 아래)
+local DESCEND_SPEED = 5      -- 아래를 내려다볼 때 발판이 내려가는 속도 (낮을수록 느림)
+local DESCEND_LOOK = -0.9    -- 이 값보다 더 아래를 보면 하강 (-1 = 정수리에서 바로 아래)
 
 local airOn = false
 local platform
@@ -58,17 +55,17 @@ local function removePlatform()
     if platform then platform:Destroy() platform = nil end
 end
 
-local function toggle()
+local function toggleAir()
     airOn = not airOn
+    btn.Text = "공중걷기(" .. HOTKEY.Name .. ") : " .. (airOn and "ON" or "OFF")
     btn.BackgroundColor3 = airOn and Color3.fromRGB(30, 100, 30) or Color3.fromRGB(45, 45, 45)
     lastChar = nil -- 켤 때 현재 발 높이로 다시 맞춤
     if not airOn then removePlatform() end
 end
-
-table.insert(conns, btn.Activated:Connect(toggle))
+table.insert(conns, btn.Activated:Connect(toggleAir))
 table.insert(conns, UIS.InputBegan:Connect(function(input, gpe)
-    if gpe or UIS:GetFocusedTextBox() then return end
-    if input.KeyCode == KEY then toggle() end
+    if gpe then return end
+    if input.KeyCode == HOTKEY then toggleAir() end
 end))
 
 table.insert(conns, rs.Stepped:Connect(function(_, dt)
@@ -86,10 +83,8 @@ table.insert(conns, rs.Stepped:Connect(function(_, dt)
     if not platform or not platform.Parent then makePlatform() end
 
     local cam = workspace.CurrentCamera
-    local descending = (not UIS:GetFocusedTextBox() and UIS:IsKeyDown(DESCEND_KEY))
-        or (cam and cam.CFrame.LookVector.Y < DESCEND_LOOK)
-    if descending then
-        platformTop -= DESCEND_SPEED * dt           -- C키 또는 아래를 보면 하강
+    if cam and cam.CFrame.LookVector.Y < DESCEND_LOOK then
+        platformTop -= DESCEND_SPEED * dt           -- 아래를 보면 하강
     elseif feetY - CLIMB_MARGIN > platformTop then
         platformTop = feetY - CLIMB_MARGIN          -- 점프하면 상승
     end

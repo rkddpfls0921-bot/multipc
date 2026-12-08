@@ -8,9 +8,7 @@ if env.MC_MotionSearch_Cleanup then pcall(env.MC_MotionSearch_Cleanup) end
 
 local parent = (gethui and gethui()) or p:WaitForChild("PlayerGui")
 local conns = {}
-
-local KEY = Enum.KeyCode.M
-local NAME = "모션검색"
+local HOTKEY = Enum.KeyCode.R -- 단축키 (바꾸려면 여기만 수정)
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "MultiControl_MotionSearch"
@@ -25,7 +23,7 @@ btn.Size = UDim2.new(0, 140, 0, 40)
 btn.Position = UDim2.new(0, 20, 0.5, -20)
 btn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-btn.Text = NAME .. "(" .. KEY.Name .. ")"
+btn.Text = "모션검색(" .. HOTKEY.Name .. ") : OFF"
 btn.Font = Enum.Font.SourceSansBold
 btn.TextSize = 13
 
@@ -497,16 +495,16 @@ table.insert(conns, restoreBtn.Activated:Connect(restoreDefault))
 -- 켜기/끄기
 ---------------------------------------------------------------
 local panelOn = false
-local function toggle()
+local function togglePanel()
     panelOn = not panelOn
+    btn.Text = "모션검색(" .. HOTKEY.Name .. ") : " .. (panelOn and "ON" or "OFF")
     btn.BackgroundColor3 = panelOn and Color3.fromRGB(30, 100, 30) or Color3.fromRGB(45, 45, 45)
     panel.Visible = panelOn
 end
-
-table.insert(conns, btn.Activated:Connect(toggle))
+table.insert(conns, btn.Activated:Connect(togglePanel))
 table.insert(conns, UIS.InputBegan:Connect(function(input, gpe)
-    if gpe or UIS:GetFocusedTextBox() then return end
-    if input.KeyCode == KEY then toggle() end
+    if gpe then return end
+    if input.KeyCode == HOTKEY then togglePanel() end
 end))
 
 env.MC_MotionSearch_Cleanup = function()

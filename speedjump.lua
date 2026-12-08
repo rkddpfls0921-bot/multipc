@@ -9,10 +9,8 @@ if env.MC_SpeedJump_Cleanup then pcall(env.MC_SpeedJump_Cleanup) end
 
 local parent = (gethui and gethui()) or p:WaitForChild("PlayerGui")
 local conns = {}
-
--- 단축키
-local SPEED_KEY = Enum.KeyCode.R
-local JUMP_KEY = Enum.KeyCode.T
+local SPEED_KEY = Enum.KeyCode.Z -- 스피드업 단축키 (바꾸려면 여기만 수정)
+local JUMP_KEY = Enum.KeyCode.X  -- 점프높이 단축키 (바꾸려면 여기만 수정)
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "MultiControl_SpeedJump"
@@ -51,18 +49,26 @@ local function makeSlider(y, min, max, step, default, fmt, onChange)
         set(min + rel * (max - min))
     end
 
-    local dragging = false
+    local dragInput
     table.insert(conns, track.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 then
-            dragging = true
+        if input.UserInputType == Enum.UserInputType.Touch
+            or input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragInput = input
             fromInput(input)
+            local c
+            c = input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragInput = nil
+                    c:Disconnect()
+                end
+            end)
         end
     end))
-    table.insert(conns, UIS.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
-    end))
     table.insert(conns, UIS.InputChanged:Connect(function(input)
-        if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        if not dragInput then return end
+        if input == dragInput
+            or (dragInput.UserInputType == Enum.UserInputType.MouseButton1
+                and input.UserInputType == Enum.UserInputType.MouseMovement) then
             fromInput(input)
         end
     end))
@@ -70,20 +76,22 @@ local function makeSlider(y, min, max, step, default, fmt, onChange)
     set(default)
 end
 
-local function makeBtn(text, key, y)
+local function makeBtn(text, y)
     local b = Instance.new("TextButton", gui)
     b.Size = UDim2.new(0, 140, 0, 40)
     b.Position = UDim2.new(1, -160, 0, y)
     b.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
     b.TextColor3 = Color3.fromRGB(255, 255, 255)
-    b.Text = text .. "(" .. key.Name .. ")"
+    b.Text = text .. " : OFF"
     b.Font = Enum.Font.SourceSansBold
     b.TextSize = 13
     return b
 end
 
-local speedBtn = makeBtn("스피드업", SPEED_KEY, 120)
-local jumpBtn = makeBtn("점프높이", JUMP_KEY, 170)
+local speedName = "스피드업(" .. SPEED_KEY.Name .. ")"
+local jumpName = "점프높이(" .. JUMP_KEY.Name .. ")"
+local speedBtn = makeBtn(speedName, 120)
+local jumpBtn = makeBtn(jumpName, 170)
 
 local speedOn, jumpOn = false, false
 local speedMult, jumpMult = 2, 2
@@ -119,7 +127,8 @@ local function restoreProp(store, hum, prop)
     end
 end
 
-local function setState(b, on)
+local function setState(b, name, on)
+    b.Text = name .. (on and " : ON" or " : OFF")
     b.BackgroundColor3 = on and Color3.fromRGB(30, 100, 30) or Color3.fromRGB(45, 45, 45)
 end
 
@@ -134,6 +143,7 @@ local function update()
     end
 
     if jumpOn then
+        -- 게임이 쓰는 점프 방식에 배율 적용
         if hum.UseJumpPower then
             restoreProp(jhStore, hum, "JumpHeight")
             scale(jpStore, hum, "JumpPower", jumpMult)
@@ -149,20 +159,24 @@ end
 
 local function toggleSpeed()
     speedOn = not speedOn
-    setState(speedBtn, speedOn)
+    setState(speedBtn, speedName, speedOn)
 end
 
 local function toggleJump()
     jumpOn = not jumpOn
-    setState(jumpBtn, jumpOn)
+    setState(jumpBtn, jumpName, jumpOn)
 end
 
 table.insert(conns, speedBtn.Activated:Connect(toggleSpeed))
 table.insert(conns, jumpBtn.Activated:Connect(toggleJump))
+
 table.insert(conns, UIS.InputBegan:Connect(function(input, gpe)
-    if gpe or UIS:GetFocusedTextBox() then return end
-    if input.KeyCode == SPEED_KEY then toggleSpeed()
-    elseif input.KeyCode == JUMP_KEY then toggleJump() end
+    if gpe then return end
+    if input.KeyCode == SPEED_KEY then
+        toggleSpeed()
+    elseif input.KeyCode == JUMP_KEY then
+        toggleJump()
+    end
 end))
 
 table.insert(conns, rs.RenderStepped:Connect(update))
