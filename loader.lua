@@ -8,10 +8,10 @@ local files = {
     "fling.lua",      -- 공중걷기(X) / C 누르고 있으면 하강
     "fly.lua",         -- 아이템드롭(Z)
     "follow.lua", -- 모션검색(M)
-    "motion.lua"
-    "motionsearch.lua"
-    "noclip.lua"
-    "speedjump.lua"
+    "motion.lua",
+    "motionsearch.lua",
+    "noclip.lua",
+    "speedjump.lua",
 }
 
 for _, name in ipairs(files) do
