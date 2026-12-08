@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local rs = game:GetService("RunService")
 local lighting = game:GetService("Lighting")
+local UIS = game:GetService("UserInputService")
 local p = Players.LocalPlayer
 while not p do task.wait() p = Players.LocalPlayer end
 
@@ -9,6 +10,9 @@ if env.MC_Bright_Cleanup then pcall(env.MC_Bright_Cleanup) end
 
 local parent = (gethui and gethui()) or p:WaitForChild("PlayerGui")
 local conns = {}
+
+local KEY = Enum.KeyCode.L
+local NAME = "필터제거"
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "MultiControl_Bright"
@@ -20,7 +24,7 @@ btn.Size = UDim2.new(0, 140, 0, 40)
 btn.Position = UDim2.new(1, -160, 0, 220)
 btn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-btn.Text = "필터제거 : OFF"
+btn.Text = NAME .. "(" .. KEY.Name .. ")"
 btn.Font = Enum.Font.SourceSansBold
 btn.TextSize = 13
 
@@ -144,9 +148,8 @@ local function restore()
     restoreOverlays()
 end
 
-table.insert(conns, btn.Activated:Connect(function()
+local function toggle()
     filterOn = not filterOn
-    btn.Text = filterOn and "필터제거 : ON" or "필터제거 : OFF"
     btn.BackgroundColor3 = filterOn and Color3.fromRGB(30, 100, 30) or Color3.fromRGB(45, 45, 45)
     if filterOn then
         savedLight = {
@@ -164,6 +167,12 @@ table.insert(conns, btn.Activated:Connect(function()
     else
         restore()
     end
+end
+
+table.insert(conns, btn.Activated:Connect(toggle))
+table.insert(conns, UIS.InputBegan:Connect(function(input, gpe)
+    if gpe or UIS:GetFocusedTextBox() then return end
+    if input.KeyCode == KEY then toggle() end
 end))
 
 -- 조명 값은 매 프레임, 효과/오버레이는 0.5초마다 재확인

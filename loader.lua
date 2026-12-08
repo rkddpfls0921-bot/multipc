@@ -1,17 +1,14 @@
--- 스크립트 파일들을 올려 둔 주소 (아이디/저장소 이름을 본인 것으로 바꾸세요)
+-- MultiControl PC 버전 로더
 local BASE = "https://raw.githubusercontent.com/rkddpfls0921-bot/multipc/main/"
 
 local files = {
-    "노클립.lua",      -- 모션가속 + 모션고정
-    "모션가속.lua",         -- 플라잉
-    "스피드, 점프.lua",   -- 스피드업 + 점프높이
-    "추적.lua",      -- 필터제거
-    "플라잉.lua",      -- 플레이어추적
-    "필터제거.lua",      -- 노클립
-    "airwalk.lua",     -- 공중걷기
-    "batcombo.lua",    -- 연속배트 + 핑
-    "BringHitbox.lua",        -- 아이템 드롭
-    "fling.lua"
+    "fly.lua",          -- 플라잉(F)  / 비행 중 Space 위, 왼쪽 Ctrl 아래
+    "speedjump.lua",    -- 스피드업(R) + 점프높이(T)
+    "bright.lua",       -- 필터제거(L)
+    "noclip.lua",       -- 노클립(N)
+    "airwalk.lua",      -- 공중걷기(X) / C 누르고 있으면 하강
+    "drop.lua",         -- 아이템드롭(Z)
+    "motionsearch.lua", -- 모션검색(M)
 }
 
 for _, name in ipairs(files) do

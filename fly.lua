@@ -11,6 +11,12 @@ if env.MC_Fly_Cleanup then pcall(env.MC_Fly_Cleanup) end
 local parent = (gethui and gethui()) or p:WaitForChild("PlayerGui")
 local conns = {}
 
+-- 단축키
+local KEY = Enum.KeyCode.F             -- 켜기/끄기
+local UP_KEY = Enum.KeyCode.Space      -- 비행 중 위로
+local DOWN_KEY = Enum.KeyCode.LeftControl -- 비행 중 아래로
+local NAME = "플라잉"
+
 local gui = Instance.new("ScreenGui")
 gui.Name = "MultiControl_Fly"
 gui.ResetOnSpawn = false
@@ -43,31 +49,24 @@ local function makeSlider(y, min, max, step, default, fmt, onChange)
         onChange(v)
     end
 
-    -- PC: 마우스 좌표는 UIS:GetMouseLocation() 기준으로 계산
-    local function fromX(x)
-        local rel = math.clamp((x - track.AbsolutePosition.X) / track.AbsoluteSize.X, 0, 1)
+    local function fromInput(input)
+        local rel = math.clamp((input.Position.X - track.AbsolutePosition.X) / track.AbsoluteSize.X, 0, 1)
         set(min + rel * (max - min))
     end
 
     local dragging = false
     table.insert(conns, track.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1
-            or input.UserInputType == Enum.UserInputType.Touch then
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
             dragging = true
-            fromX(UIS:GetMouseLocation().X)
-        end
-    end))
-    table.insert(conns, UIS.InputChanged:Connect(function(input)
-        if not dragging then return end
-        if input.UserInputType == Enum.UserInputType.MouseMovement
-            or input.UserInputType == Enum.UserInputType.Touch then
-            fromX(UIS:GetMouseLocation().X)
+            fromInput(input)
         end
     end))
     table.insert(conns, UIS.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1
-            or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = false
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
+    end))
+    table.insert(conns, UIS.InputChanged:Connect(function(input)
+        if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+            fromInput(input)
         end
     end))
 
@@ -79,7 +78,7 @@ btn.Size = UDim2.new(0, 140, 0, 40)
 btn.Position = UDim2.new(1, -160, 0, 70)
 btn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-btn.Text = "플라잉 : OFF"
+btn.Text = NAME .. "(" .. KEY.Name .. ")"
 btn.Font = Enum.Font.SourceSansBold
 btn.TextSize = 13
 
@@ -115,11 +114,16 @@ local function applyFlyState()
     end
 end
 
-table.insert(conns, btn.Activated:Connect(function()
+local function toggle()
     flyOn = not flyOn
-    btn.Text = flyOn and "플라잉 : ON" or "플라잉 : OFF"
     btn.BackgroundColor3 = flyOn and Color3.fromRGB(30, 100, 30) or Color3.fromRGB(45, 45, 45)
     applyFlyState()
+end
+
+table.insert(conns, btn.Activated:Connect(toggle))
+table.insert(conns, UIS.InputBegan:Connect(function(input, gpe)
+    if gpe or UIS:GetFocusedTextBox() then return end
+    if input.KeyCode == KEY then toggle() end
 end))
 
 table.insert(conns, p.CharacterAdded:Connect(function(char)
@@ -149,6 +153,13 @@ table.insert(conns, rs.RenderStepped:Connect(function()
         flatRight = flatRight.Magnitude > 0.001 and flatRight.Unit or Vector3.zero
 
         local moveDir = cf.LookVector * md:Dot(flatLook) + cf.RightVector * md:Dot(flatRight)
+
+        -- PC: Space 위로, 왼쪽 Ctrl 아래로 (채팅 입력 중에는 무시)
+        if not UIS:GetFocusedTextBox() then
+            if UIS:IsKeyDown(UP_KEY) then moveDir += Vector3.yAxis end
+            if UIS:IsKeyDown(DOWN_KEY) then moveDir -= Vector3.yAxis end
+        end
+
         if moveDir.Magnitude > 1 then moveDir = moveDir.Unit end
         bv.Velocity = moveDir * flySpeed
     end

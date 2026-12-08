@@ -1,4 +1,5 @@
 local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
 local rs = game:GetService("RunService")
 local p = Players.LocalPlayer
 while not p do task.wait() p = Players.LocalPlayer end
@@ -9,6 +10,9 @@ if env.MC_Noclip_Cleanup then pcall(env.MC_Noclip_Cleanup) end
 local parent = (gethui and gethui()) or p:WaitForChild("PlayerGui")
 local conns = {}
 
+local KEY = Enum.KeyCode.N
+local NAME = "노클립"
+
 local gui = Instance.new("ScreenGui")
 gui.Name = "MultiControl_Noclip"
 gui.ResetOnSpawn = false
@@ -16,10 +20,10 @@ gui.Parent = parent
 
 local btn = Instance.new("TextButton", gui)
 btn.Size = UDim2.new(0, 140, 0, 40)
-btn.Position = UDim2.new(1, -160, 0, 320)
+btn.Position = UDim2.new(1, -160, 0, 270)
 btn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-btn.Text = "노클립 : OFF"
+btn.Text = NAME .. "(" .. KEY.Name .. ")"
 btn.Font = Enum.Font.SourceSansBold
 btn.TextSize = 13
 
@@ -57,11 +61,16 @@ end
 trackCharacter(p.Character)
 table.insert(conns, p.CharacterAdded:Connect(trackCharacter))
 
-table.insert(conns, btn.Activated:Connect(function()
+local function toggle()
     noclipOn = not noclipOn
-    btn.Text = noclipOn and "노클립 : ON" or "노클립 : OFF"
     btn.BackgroundColor3 = noclipOn and Color3.fromRGB(30, 100, 30) or Color3.fromRGB(45, 45, 45)
     if not noclipOn then restoreCollision() end
+end
+
+table.insert(conns, btn.Activated:Connect(toggle))
+table.insert(conns, UIS.InputBegan:Connect(function(input, gpe)
+    if gpe or UIS:GetFocusedTextBox() then return end
+    if input.KeyCode == KEY then toggle() end
 end))
 
 table.insert(conns, rs.Stepped:Connect(function()
