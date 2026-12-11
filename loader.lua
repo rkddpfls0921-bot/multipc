@@ -12,6 +12,7 @@ local files = {
     "motionsearch.lua",
     "noclip.lua",
     "speedjump.lua",
+    "keyfix.lua",       -- 키끼임해제(K)
 }
 
 for _, name in ipairs(files) do
