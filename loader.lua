@@ -13,6 +13,7 @@ local files = {
     "noclip.lua",
     "speedjump.lua",
     "keyfix.lua",       -- 키끼임해제(K)
+    "autochat.lua",     -- 자동채팅(J)
 }
 
 for _, name in ipairs(files) do
