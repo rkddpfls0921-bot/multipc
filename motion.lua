@@ -161,6 +161,7 @@ end))
 local holdOn = false
 local held = {}        -- {track, weight, prio, time, replayed}
 local holdAnimator
+local holdGen = 0       -- 고정을 켜고 끌 때마다 증가 (진행 중인 되살리기 무효화용)
 
 local function setHoldUI(on)
     holdBtn.Text = "고정(" .. HOLD_KEY.Name .. ") : " .. (on and "ON" or "OFF")
@@ -177,6 +178,7 @@ local function stopHold()
     table.clear(held)
     holdAnimator = nil
     holdOn = false
+    holdGen += 1
     setHoldUI(false)
 end
 
@@ -215,6 +217,7 @@ local function startHold()
         if not (id and skip[id]) and t.WeightTarget > 0.01 then
             table.insert(held, {
                 track = t,
+                animId = id, -- 리스폰 후 새 캐릭터에 다시 재생할 때 사용
                 weight = t.WeightTarget,
                 prio = t.Priority,
                 time = t.TimePosition,
@@ -224,6 +227,7 @@ local function startHold()
     end
     holdAnimator = anim
     holdOn = true
+    holdGen += 1
     setHoldUI(true)
     return true
 end
@@ -237,11 +241,67 @@ table.insert(conns, UIS.InputBegan:Connect(function(input, gpe)
     if input.KeyCode == HOLD_KEY then toggleHold() end
 end))
 
+-- 죽고 리스폰해서 애니메이터가 새로 생겼을 때: 죽기 전 모션을 새 캐릭터에 다시 재생
+-- 새 캐릭터가 완전히 준비될 때까지 기다렸다가 불러오고, 실패하면 1초 뒤 다시 시도
+local rebinding = false
+
+local function rebindHold(newAnim)
+    if rebinding then return end
+    rebinding = true
+    local gen = holdGen
+    local saved = held
+    task.spawn(function()
+        while holdOn and holdGen == gen and getAnimator() == newAnim do
+            local c = p.Character
+            local hum = c and c:FindFirstChildOfClass("Humanoid")
+            -- 캐릭터가 workspace에 들어오고 살아 있어야 모션을 불러올 수 있음
+            if c and c:IsDescendantOf(workspace) and hum and hum.Health > 0 then
+                task.wait(0.3) -- 기본 Animate 스크립트가 먼저 자리 잡도록 잠깐 대기
+                if not (holdOn and holdGen == gen and getAnimator() == newAnim) then break end
+                local newHeld = {}
+                for _, h in ipairs(saved) do
+                    if h.animId and h.animId ~= "" then
+                        local ok, nt = pcall(function()
+                            local a = Instance.new("Animation")
+                            a.AnimationId = h.animId
+                            return newAnim:LoadAnimation(a)
+                        end)
+                        if ok and nt then
+                            pcall(function()
+                                nt.Priority = Enum.AnimationPriority.Action4
+                                nt.Looped = true
+                                nt:Play(0, h.weight, 1)
+                                nt.TimePosition = h.time
+                            end)
+                            table.insert(newHeld, {
+                                track = nt,
+                                animId = h.animId,
+                                weight = h.weight,
+                                prio = h.prio,
+                                time = h.time,
+                                replayed = true, -- 우리가 만든 모션이므로 끌 때 정리
+                            })
+                        end
+                    end
+                end
+                if #newHeld > 0 or #saved == 0 then
+                    held = newHeld
+                    holdAnimator = newAnim
+                    break
+                end
+            end
+            task.wait(1)
+        end
+        rebinding = false
+    end)
+end
+
 local function keepHold()
     if not holdOn then return end
-    -- 리스폰 등으로 애니메이터가 바뀌면 자동 해제
-    if getAnimator() ~= holdAnimator then
-        stopHold()
+    -- 리스폰으로 애니메이터가 바뀌면 죽기 전 모션을 새 캐릭터에 이어서 적용 (해제하지 않음)
+    local curAnim = getAnimator()
+    if curAnim ~= holdAnimator then
+        if curAnim then rebindHold(curAnim) end
         return
     end
     for _, h in ipairs(held) do
