@@ -14,6 +14,7 @@ local files = {
     "speedjump.lua",
     "autochat.lua",     -- 자동채팅(J)
     "antiafk.lua",      -- 잠수방지(H)
+    "respawn.lua",      -- 리스폰고정(P)
 }
 
 for _, name in ipairs(files) do
