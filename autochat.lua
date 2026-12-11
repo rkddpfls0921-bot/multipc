@@ -2,6 +2,7 @@ local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
 local TCS = game:GetService("TextChatService")
 local RS = game:GetService("ReplicatedStorage")
+local VU = game:GetService("VirtualUser")
 local p = Players.LocalPlayer
 while not p do task.wait() p = Players.LocalPlayer end
 
@@ -144,6 +145,24 @@ local function toggle()
 end
 
 table.insert(conns, btn.Activated:Connect(toggle))
+
+---------------------------------------------------------------
+-- 잠수 방지: 자동채팅이 켜져 있는 동안 20분 자리비움 강퇴를 막음
+-- 로블록스가 자리비움을 감지하면(약 2분 무입력) 가짜 입력을 한 번 넣어 타이머를 초기화
+---------------------------------------------------------------
+local antiIdleCount = 0
+table.insert(conns, p.Idled:Connect(function()
+    if not chatOn then return end
+    local ok = pcall(function()
+        VU:CaptureController()
+        VU:ClickButton2(Vector2.new())
+    end)
+    if ok then
+        antiIdleCount += 1
+    else
+        warn("[AutoChat] 잠수 방지 입력 실패 (이 실행기에서는 VirtualUser를 쓸 수 없을 수 있어요)")
+    end
+end))
 table.insert(conns, UIS.InputBegan:Connect(function(input, gpe)
     if gpe then return end
     if input.KeyCode == HOTKEY then toggle() end
@@ -167,7 +186,8 @@ task.spawn(function()
                     nextAt = os.clock() + INTERVAL
                 end
                 local left = math.max(0, math.ceil(nextAt - os.clock()))
-                status.Text = (lastResult ~= "" and (lastResult .. " · ") or "")
+                status.Text = (antiIdleCount > 0 and ("잠수방지 " .. antiIdleCount .. "회 · ") or "")
+                    .. (lastResult ~= "" and (lastResult .. " · ") or "")
                     .. "다음: " .. index .. "번째 줄, " .. left .. "초 후"
             end
         end
