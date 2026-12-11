@@ -16,7 +16,8 @@ local HOTKEY = Enum.KeyCode.J -- 단축키 (바꾸려면 여기만 수정)
 local INTERVAL = 60                          -- 몇 초마다 한 줄씩 보낼지
 local SAVE_FILE = "MultiControl_AutoChat.txt" -- 적어둔 채팅을 저장할 파일 (실행기가 지원할 때만)
 local BTN_X = 20
-local BTN_BOTTOM = 190                       -- 연속배트 버튼과 핑 표시 위 칸
+local BTN_BOTTOM = 60                        -- 연속배트 버튼 바로 아래 칸
+local PANEL_BOTTOM = 116                     -- 채팅 창 아래쪽 (연속배트 속도 슬라이더와 안 겹치게 그 위에 띄움)
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "MultiControl_AutoChat"
@@ -32,10 +33,10 @@ btn.Text = "자동채팅(" .. HOTKEY.Name .. ") : OFF"
 btn.Font = Enum.Font.SourceSansBold
 btn.TextSize = 13
 
--- 채팅 적는 창 (기능을 켜면 버튼 오른쪽 위에 나타남)
+-- 채팅 적는 창 (기능을 켜면 버튼 오른쪽 위, 연속배트 슬라이더 위에 나타남)
 local panel = Instance.new("Frame", gui)
 panel.Size = UDim2.new(0, 260, 0, 190)
-panel.Position = UDim2.new(0, BTN_X + 150, 1, -BTN_BOTTOM + 40 - 190)
+panel.Position = UDim2.new(0, BTN_X + 150, 1, -PANEL_BOTTOM - 190)
 panel.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
 panel.BorderSizePixel = 0
 panel.Visible = false
