@@ -1,20 +1,21 @@
 local BASE = "https://raw.githubusercontent.com/rkddpfls0921-bot/multipc/main/"
 
+-- 괄호 안은 켜기/끄기 단축키 (각 파일 위쪽의 HOTKEY 줄에서 바꿀 수 있음)
 local files = {
-    "airwalk.lua",          -- 플라잉(F)  / 비행 중 Space 위, 왼쪽 Ctrl 아래
-    "batcombo.lua",    -- 스피드업(R) + 점프높이(T)
-    "bright.lua",       -- 필터제거(L)
-    "bringhitbox.lua",       -- 노클립(N)
-    "fling.lua",      -- 공중걷기(X) / C 누르고 있으면 하강
-    "fly.lua",         -- 아이템드롭(Z)
-    "follow.lua", -- 모션검색(M)
-    "motion.lua",
-    "motionsearch.lua",
-    "noclip.lua",
-    "speedjump.lua",
-    "autochat.lua",     -- 자동채팅(J)
-    "antiafk.lua",      -- 잠수방지(H)
-    "respawn.lua",      -- 리스폰고정(P)
+    "motion.lua",        -- 모션가속(Q) + 모션고정(E)
+    "fly.lua",           -- 플라잉(F)
+    "speedjump.lua",     -- 스피드업(Z) + 점프높이(X)
+    "bright.lua",        -- 필터제거(V)
+    "follow.lua",        -- 플레이어추적(T)
+    "noclip.lua",        -- 노클립(C)
+    "airwalk.lua",       -- 공중걷기(G)
+    "batcombo.lua",      -- 연속배트(B) + 핑
+    "fling.lua",         -- 플링(U)
+    "bringhitbox.lua",   -- 타겟고정(Y)
+    "motionsearch.lua",  -- 모션검색(R)
+    "autochat.lua",      -- 자동채팅(J)
+    "antiafk.lua",       -- 잠수방지(H)
+    "respawn.lua",       -- 리스폰고정(P)
 }
 
 for _, name in ipairs(files) do

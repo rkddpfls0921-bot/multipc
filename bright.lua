@@ -37,6 +37,7 @@ local savedGui = setmetatable({}, {__mode = "k"})
 local fxConns = {}
 
 -- 후처리 효과(블러, 블룸, 색보정, 심도, 햇살) 끄기
+-- (이 효과들은 Lighting이나 카메라 안에 있을 때만 화면에 보이므로 그 두 곳만 확인)
 local function killFx(o)
     if o:IsA("PostEffect") and o.Enabled then
         savedFx[o] = true
@@ -45,9 +46,7 @@ local function killFx(o)
 end
 
 local function scanFx()
-    for _, root in ipairs({lighting, workspace}) do
-        for _, o in ipairs(root:GetDescendants()) do killFx(o) end
-    end
+    for _, o in ipairs(lighting:GetDescendants()) do killFx(o) end
     local cam = workspace.CurrentCamera
     if cam then
         for _, o in ipairs(cam:GetDescendants()) do killFx(o) end
@@ -162,7 +161,6 @@ local function toggleFilter()
         scanOverlays()
         -- 새로 생기는 효과도 즉시 끄기
         table.insert(fxConns, lighting.DescendantAdded:Connect(killFx))
-        table.insert(fxConns, workspace.DescendantAdded:Connect(killFx))
     else
         restore()
     end
